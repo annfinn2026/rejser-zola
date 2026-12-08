@@ -95,7 +95,7 @@ if [[ "$CHOICE" =~ ^[Nn]$ ]]; then
   read -r -p "Sted (f.eks. Rom, Italien): " TRIP_LOCATION
   read -r -p "Kort beskrivelse til forsiden (1 sætning): " TRIP_DESC
   DEFAULT_SLUG="$(slugify "$TRIP_TITLE")"
-  read -r -p "URL-navn (Enter = '$DEFAULT_SLUG'): " INPUT_SLUG
+  read -r -p "Filnavn (tryk bare Enter for '$DEFAULT_SLUG'): " INPUT_SLUG
   TRIP_SLUG="${INPUT_SLUG:-$DEFAULT_SLUG}"
   TRIP_SLUG="$(slugify "$TRIP_SLUG")"
   [[ -z "$TRIP_SLUG" ]] && { echo "❌ Ugyldigt slug."; exit 1; }
@@ -202,14 +202,15 @@ fi
 # 7. Byg nyt Markdown-afsnit
 ENTRY=""
 if $IS_NEW_TRIP; then
-  COVER="${FIRST_IMG_WEB_PATH:-/images/wien/33_schloss_belvedere.jpg}"
   ENTRY+="+++"$'\n'
   ENTRY+="title = \"${TRIP_TITLE}\""$'\n'
   ENTRY+="description = \"${TRIP_DESC:-Rejsedagbog fra ${TRIP_TITLE}.}\""$'\n'
   ENTRY+="date = ${TODAY}"$'\n'
   ENTRY+="[extra]"$'\n'
   ENTRY+="location = \"${TRIP_LOCATION:-${TRIP_TITLE}}\""$'\n'
-  ENTRY+="cover_image = \"${COVER}\""$'\n'
+  if [[ -n "$FIRST_IMG_WEB_PATH" ]]; then
+    ENTRY+="cover_image = \"${FIRST_IMG_WEB_PATH}\""$'\n'
+  fi
   ENTRY+="+++"$'\n'$'\n'
 else
   ENTRY+=$'\n'"---"$'\n'$'\n'
@@ -246,6 +247,9 @@ if ! $IS_NEW_TRIP && [[ "$TRIP_SLUG" != "wien" && -n "$FIRST_IMG_WEB_PATH" ]]; t
   if grep -q '^cover_image = "/images/wien/33_schloss_belvedere\.jpg"' "$TRIP_FILE"; then
     sed -i "s|^cover_image = \"/images/wien/33_schloss_belvedere\.jpg\"|cover_image = \"${FIRST_IMG_WEB_PATH}\"|" "$TRIP_FILE"
     echo "🖼️  Opdaterede forsidebillede til ${FIRST_IMG_WEB_PATH}"
+  elif ! grep -q '^cover_image = ' "$TRIP_FILE"; then
+    sed -i "/^\[extra\]/a cover_image = \"${FIRST_IMG_WEB_PATH}\"" "$TRIP_FILE"
+    echo "🖼️  Tilføjede forsidebillede: ${FIRST_IMG_WEB_PATH}"
   fi
 fi
 

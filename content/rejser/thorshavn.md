@@ -4,7 +4,6 @@ description = "Oplevelser blandt de historiske græstage i Tinganes, den hyggeli
 date = 2026-10-11
 [extra]
 location = "Tórshavn, Færøerne"
-cover_image = "/images/wien/33_schloss_belvedere.jpg"
 +++
 <img width="4080" height="3072" alt="PXL_20260213_112635948" src="https://github.com/user-attachments/assets/466db6ad-eec4-4544-81ed-edcaec99cbf3" />
 
