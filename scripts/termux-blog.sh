@@ -44,9 +44,9 @@ echo "🔄 Synkroniserer med GitHub..."
 cd "$REPO_DIR"
 git pull --rebase --autostash origin main
 
-# 2. Find billeder i indbakken (sorteret efter navn/tid)
+# 2. Find billeder i indbakken inkl. undermapper (sorteret efter navn/tid)
 mapfile -d '' -t PHOTOS < <(
-  find "$PHOTO_INBOX" -maxdepth 1 -type f \
+  find -L "$PHOTO_INBOX" -type f \
     \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
     -print0 | sort -z
 )
@@ -54,6 +54,8 @@ mapfile -d '' -t PHOTOS < <(
 echo ""
 if (( ${#PHOTOS[@]} == 0 )); then
   echo "📷 Ingen billeder fundet i: $PHOTO_INBOX"
+  echo "💡 Tip: Hvis du HAR kopieret billeder dertil på Android, mangler Termux"
+  echo "   tilladelsen 'Adgang til alle filer' (Indstillinger → Apps → Særlig appadgang → Adgang til alle filer → Termux)."
   read -r -p "Vil du fortsætte kun med tekst? [j/N]: " ONLY_TEXT
   if [[ ! "$ONLY_TEXT" =~ ^[JjYy]$ ]]; then
     echo "💡 Kopiér dagens billeder til mappen 'Pictures/Blog' på telefonen og kør scriptet igen."
@@ -93,7 +95,7 @@ if [[ "$CHOICE" =~ ^[Nn]$ ]]; then
   read -r -p "Sted (f.eks. Rom, Italien): " TRIP_LOCATION
   read -r -p "Kort beskrivelse til forsiden (1 sætning): " TRIP_DESC
   DEFAULT_SLUG="$(slugify "$TRIP_TITLE")"
-  read -r -p "Mappenavn/slug [$DEFAULT_SLUG]: " INPUT_SLUG
+  read -r -p "URL-navn (Enter = '$DEFAULT_SLUG'): " INPUT_SLUG
   TRIP_SLUG="${INPUT_SLUG:-$DEFAULT_SLUG}"
   TRIP_SLUG="$(slugify "$TRIP_SLUG")"
   [[ -z "$TRIP_SLUG" ]] && { echo "❌ Ugyldigt slug."; exit 1; }
@@ -255,6 +257,7 @@ if (( ${#PHOTOS[@]} > 0 )); then
     for SRC in "${PHOTOS[@]}"; do
       rm -f "$SRC"
     done
+    find -L "$PHOTO_INBOX" -mindepth 1 -type d -empty -delete 2>/dev/null || true
     echo "✨ Pictures/Blog er ryddet og klar til næste dag."
   fi
 fi
