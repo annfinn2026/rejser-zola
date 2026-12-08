@@ -11,4 +11,4 @@ echo "🚀 Uploader til hajsdocker..."
 rsync -avz --delete public/ hajsdocker:~/web-rejser/public/
 
 echo "✅ Udrulning fuldført!"
-echo "🌐 Live på: http://172.104.143.80:8085/"
+echo "🌐 Live på: https://rejser.duckdns.org/"
