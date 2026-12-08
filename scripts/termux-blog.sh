@@ -13,7 +13,16 @@ set -euo pipefail
 # Find repo-roden ud fra hvor scriptet ligger (virker også gennem symlink)
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
-PHOTO_INBOX="${1:-$HOME/storage/pictures/Blog}"
+
+if [[ -n "${1:-}" ]]; then
+  INBOX_DIRS=("$1")
+else
+  INBOX_DIRS=(
+    "$HOME/storage/media-0/Blog"
+    "$HOME/blog-billeder"
+    "$HOME/storage/pictures/Blog"
+  )
+fi
 
 REJSER_DIR="$REPO_DIR/content/rejser"
 IMAGES_DIR="$REPO_DIR/static/images"
@@ -29,14 +38,14 @@ echo "=========================================="
 echo "  🧭 Rejseblog — Mobil-udgivelse (Termux)"
 echo "=========================================="
 
-# Tjek Termux storage-adgang hvis standard-indbakken bruges
-if [[ "$PHOTO_INBOX" == "$HOME/storage/"* && ! -d "$HOME/storage" ]]; then
-  echo "⚠️  Termux har ikke adgang til telefonens lager endnu."
-  echo "    Kør én gang: termux-setup-storage"
-  exit 1
+# Opret standard-indbakker som altid virker i Termux
+mkdir -p "$HOME/blog-billeder"
+if [[ -d "$HOME/storage/media-0" ]]; then
+  mkdir -p "$HOME/storage/media-0/Blog"
 fi
-
-mkdir -p "$PHOTO_INBOX"
+if [[ -n "${1:-}" ]]; then
+  mkdir -p "$1"
+fi
 
 # 1. Hent seneste ændringer fra GitHub
 echo ""
@@ -44,25 +53,38 @@ echo "🔄 Synkroniserer med GitHub..."
 cd "$REPO_DIR"
 git pull --rebase --autostash origin main
 
-# 2. Find billeder i indbakken inkl. undermapper (sorteret efter navn/tid)
-mapfile -d '' -t PHOTOS < <(
-  find -L "$PHOTO_INBOX" -type f \
-    \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
-    -print0 | sort -z
-)
+# 2. Find billeder i indbakkerne inkl. undermapper (sorteret efter navn/tid)
+EXISTING_INBOXES=()
+for d in "${INBOX_DIRS[@]}"; do
+  [[ -d "$d" ]] && EXISTING_INBOXES+=("$d")
+done
+
+PHOTOS=()
+if (( ${#EXISTING_INBOXES[@]} > 0 )); then
+  mapfile -d '' -t PHOTOS < <(
+    find -L "${EXISTING_INBOXES[@]}" -type f \
+      \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
+      -print0 | sort -z
+  )
+fi
 
 echo ""
 if (( ${#PHOTOS[@]} == 0 )); then
-  echo "📷 Ingen billeder fundet i: $PHOTO_INBOX"
-  echo "💡 Tip: Hvis du HAR kopieret billeder dertil på Android, mangler Termux"
-  echo "   tilladelsen 'Adgang til alle filer' (Indstillinger → Apps → Særlig appadgang → Adgang til alle filer → Termux)."
+  echo "📷 Ingen billeder fundet i:"
+  for d in "${EXISTING_INBOXES[@]}"; do
+    echo "   • $d"
+  done
+  echo ""
+  echo "💡 Tip i Material Files: Kopiér dagens billeder til:"
+  echo "   Internt lager → Android → media → com.termux → Blog"
+  echo "   (eller tilføj Termux i Material Files og brug mappen 'blog-billeder')"
   read -r -p "Vil du fortsætte kun med tekst? [j/N]: " ONLY_TEXT
   if [[ ! "$ONLY_TEXT" =~ ^[JjYy]$ ]]; then
-    echo "💡 Kopiér dagens billeder til mappen 'Pictures/Blog' på telefonen og kør scriptet igen."
+    echo "💡 Kopiér billederne til Android/media/com.termux/Blog og kør 'rejseblog' igen."
     exit 0
   fi
 else
-  echo "📷 Fandt ${#PHOTOS[@]} billede(r) i $PHOTO_INBOX:"
+  echo "📷 Fandt ${#PHOTOS[@]} billede(r):"
   for i in "${!PHOTOS[@]}"; do
     printf "   %d) %s\n" $((i + 1)) "$(basename "${PHOTOS[$i]}")"
   done
@@ -263,12 +285,14 @@ echo "✅ Pushet til GitHub! Sitet opdateres på https://rejser.duckdns.org/ om 
 # 10. Tilbyd at tømme indbakken
 if (( ${#PHOTOS[@]} > 0 )); then
   echo ""
-  read -r -p "🧹 Vil du fjerne de ${#PHOTOS[@]} billeder fra Pictures/Blog, så mappen er klar til i morgen? [J/n]: " CLEAN
+  read -r -p "🧹 Vil du fjerne de ${#PHOTOS[@]} billeder fra indbakken, så den er klar til i morgen? [J/n]: " CLEAN
   if [[ ! "$CLEAN" =~ ^[Nn]$ ]]; then
     for SRC in "${PHOTOS[@]}"; do
       rm -f "$SRC"
     done
-    find -L "$PHOTO_INBOX" -mindepth 1 -type d -empty -delete 2>/dev/null || true
-    echo "✨ Pictures/Blog er ryddet og klar til næste dag."
+    for d in "${EXISTING_INBOXES[@]}"; do
+      find -L "$d" -mindepth 1 -type d -empty -delete 2>/dev/null || true
+    done
+    echo "✨ Indbakken er ryddet og klar til næste dag."
   fi
 fi
