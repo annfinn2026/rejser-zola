@@ -37,3 +37,15 @@ vågner af en drøm slut
 ![Dag 4: musik](/images/https-www-dodos-dk/dag04_2026-12-08_01.jpg)
 
 ![Dag 4: musik](/images/https-www-dodos-dk/dag04_2026-12-08_02.jpg)
+
+---
+
+## Dag 5: tuy
+
+yui677 slut
+
+![Dag 5: tuy](/images/https-www-dodos-dk/dag05_2026-12-08_01.jpg)
+
+![Dag 5: tuy](/images/https-www-dodos-dk/dag05_2026-12-08_02.jpg)
+
+![gfgy](/images/https-www-dodos-dk/dag05_2026-12-08_03.jpg)
