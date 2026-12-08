@@ -69,18 +69,44 @@ if (( ${#EXISTING_INBOXES[@]} > 0 )); then
 fi
 
 echo ""
+if (( ${#PHOTOS[@]} == 0 )) && command -v termux-storage-get >/dev/null 2>&1; then
+  echo "📷 Ingen billeder ligger klar i ~/blog-billeder endnu."
+  read -r -p "📲 Vil du vælge billeder med Androids billedvælger nu? [J/n]: " USE_PICKER
+  if [[ ! "$USE_PICKER" =~ ^[Nn]$ ]]; then
+    PICK_IDX=1
+    while true; do
+      PICK_FILE="$HOME/blog-billeder/valgt_$(date +%Y%m%d_%H%M%S)_${PICK_IDX}.jpg"
+      echo "   Åbner billedvælger til billede #$PICK_IDX..."
+      termux-storage-get "$PICK_FILE"
+      read -r -p "   Tryk Enter når du har valgt billedet (eller skriv 's' for at stoppe): " PICK_WAIT
+      [[ "$PICK_WAIT" =~ ^[SsQq]$ ]] && break
+      if [[ -s "$PICK_FILE" ]]; then
+        echo "   ✅ Modtog billede #$PICK_IDX ($(du -h "$PICK_FILE" | awk '{print $1}'))"
+        PICK_IDX=$((PICK_IDX + 1))
+      else
+        rm -f "$PICK_FILE"
+        echo "   ⚠️  Intet billede modtaget endnu."
+      fi
+      read -r -p "   Tilføj endnu et billede? [J/n]: " MORE_PICS
+      [[ "$MORE_PICS" =~ ^[Nn]$ ]] && break
+    done
+
+    # Gen-scan indbakker efter valgte billeder
+    PHOTOS=()
+    mapfile -d '' -t PHOTOS < <(
+      find -L "${EXISTING_INBOXES[@]}" -type f \
+        \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) \
+        -print0 | sort -z
+    )
+    echo ""
+  fi
+fi
+
 if (( ${#PHOTOS[@]} == 0 )); then
-  echo "📷 Ingen billeder fundet i:"
-  for d in "${EXISTING_INBOXES[@]}"; do
-    echo "   • $d"
-  done
-  echo ""
-  echo "💡 Tip i Material Files: Kopiér dagens billeder til:"
-  echo "   Internt lager → Android → media → com.termux → Blog"
-  echo "   (eller tilføj Termux i Material Files og brug mappen 'blog-billeder')"
+  echo "📷 Ingen billeder fundet i ~/blog-billeder."
+  echo "💡 Tip: I Google Photos eller Material Files kan du også trykke Del → Termux."
   read -r -p "Vil du fortsætte kun med tekst? [j/N]: " ONLY_TEXT
   if [[ ! "$ONLY_TEXT" =~ ^[JjYy]$ ]]; then
-    echo "💡 Kopiér billederne til Android/media/com.termux/Blog og kør 'rejseblog' igen."
     exit 0
   fi
 else

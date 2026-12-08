@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Modtager filer/billeder delt fra Android ("Del → Termux") og lægger dem i ~/blog-billeder
+INBOX="$HOME/blog-billeder"
+mkdir -p "$INBOX"
+
+SRC="${1:-}"
+if [[ -z "$SRC" || ! -f "$SRC" ]]; then
+  echo "❌ Ingen fil modtaget."
+  read -r -p "Tryk Enter for at lukke..." _
+  exit 1
+fi
+
+BASE="$(basename "$SRC")"
+EXT="${BASE##*.}"
+if [[ "$BASE" == "$EXT" ]]; then
+  EXT="jpg"
+fi
+EXT="$(printf '%s' "$EXT" | tr '[:upper:]' '[:lower:]')"
+[[ "$EXT" == "jpeg" ]] && EXT="jpg"
+
+DEST="$INBOX/delt_$(date +%Y%m%d_%H%M%S)_$$.${EXT}"
+cp "$SRC" "$DEST"
+rm -f "$SRC" 2>/dev/null || true
+
+COUNT="$(find "$INBOX" -maxdepth 1 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) | wc -l)"
+echo ""
+echo "✅ Billede gemt til rejseblog: $(basename "$DEST")"
+echo "📷 Du har nu $COUNT billede(r) klar i ~/blog-billeder."
+echo ""
+read -r -p "Vil du starte 'rejseblog' nu? [j/N]: " RUN_NOW
+if [[ "$RUN_NOW" =~ ^[JjYy]$ ]]; then
+  exec rejseblog
+fi
