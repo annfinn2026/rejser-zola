@@ -17,3 +17,13 @@ location = "CPH"
 gyggelig aften slut
 
 ![sefies på gulvet](/images/https-www-dodos-dk/dag02_2026-12-08_01.jpg)
+
+---
+
+## Dag 3: ok
+
+det
+
+![ok](/images/https-www-dodos-dk/dag03_2026-12-08_01.jpg)
+
+![Dag 3: ok](/images/https-www-dodos-dk/dag03_2026-12-08_02.jpg)
