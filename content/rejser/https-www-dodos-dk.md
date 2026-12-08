@@ -27,3 +27,13 @@ det
 ![ok](/images/https-www-dodos-dk/dag03_2026-12-08_01.jpg)
 
 ![Dag 3: ok](/images/https-www-dodos-dk/dag03_2026-12-08_02.jpg)
+
+---
+
+## Dag 4: musik
+
+vågner af en drøm slut
+
+![Dag 4: musik](/images/https-www-dodos-dk/dag04_2026-12-08_01.jpg)
+
+![Dag 4: musik](/images/https-www-dodos-dk/dag04_2026-12-08_02.jpg)
