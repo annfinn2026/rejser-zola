@@ -3,8 +3,17 @@ title = "DODOs"
 description = "konsert"
 date = 2026-12-08
 [extra]
+cover_image = "/images/https-www-dodos-dk/dag02_2026-12-08_01.jpg"
 location = "CPH"
 +++
 
 ## Dag 1: lørdag aften
 
+
+---
+
+## Dag 2: Musik
+
+gyggelig aften slut
+
+![sefies på gulvet](/images/https-www-dodos-dk/dag02_2026-12-08_01.jpg)
