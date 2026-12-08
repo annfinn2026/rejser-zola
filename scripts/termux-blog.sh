@@ -239,8 +239,15 @@ if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
   exit 0
 fi
 
-# 9. Skriv fil, commit og push
+# 9. Skriv fil, opdatér evt. midlertidigt forsidebillede, commit og push
 printf '%s' "$ENTRY" >> "$TRIP_FILE"
+
+if ! $IS_NEW_TRIP && [[ "$TRIP_SLUG" != "wien" && -n "$FIRST_IMG_WEB_PATH" ]]; then
+  if grep -q '^cover_image = "/images/wien/33_schloss_belvedere\.jpg"' "$TRIP_FILE"; then
+    sed -i "s|^cover_image = \"/images/wien/33_schloss_belvedere\.jpg\"|cover_image = \"${FIRST_IMG_WEB_PATH}\"|" "$TRIP_FILE"
+    echo "🖼️  Opdaterede forsidebillede til ${FIRST_IMG_WEB_PATH}"
+  fi
+fi
 
 git add "$TRIP_FILE" "$TRIP_IMG_DIR"
 git commit -m "Rejseblog: $TRIP_SLUG - $DAY_HEADING"
